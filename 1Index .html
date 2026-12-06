@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KhBook - បណ្តាញសង្គមទំនាក់ទំនង</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        fb: {
+                            blue: '#1877F2',
+                            blueHover: '#166FE5',
+                            green: '#42B72A',
+                            greenHover: '#36A420',
+                            bg: '#F0F2F5',
+                            card: '#FFFFFF',
+                            text: '#050505',
+                            subtext: '#65676B',
+                            border: '#CED0D4',
+                            hover: '#F2F2F2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F0F2F5;
+            color: #050505;
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F0F2F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #BCC0C4;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8D949E;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-700">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
+        <div class="w-16 h-16 bg-fb-blue rounded-full flex items-center justify-center text-white font-bold text-4xl shadow-lg animate-bounce">
+            f
+        </div>
+        <p class="mt-4 text-fb-subtext font-medium">កំពុងដំណើរការប្រព័ន្ធ...</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. AUTHENTICATION VIEW (LOGIN / REGISTER)  -->
+    <!-- ========================================== -->
+    <div id="auth-view" class="hidden min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-fb-bg">
+        <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
+            <!-- Left Branding Section -->
+            <div class="lg:col-span-7 text-center lg:text-left space-y-4">
+                <div class="inline-flex items-center gap-3 justify-center lg:justify-start">
+                    <div class="w-14 h-14 bg-fb-blue rounded-2xl flex items-center justify-center text-white font-bold text-4xl shadow-md">
+                        k
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl font-bold text-fb-blue tracking-tight">KhBook</h1>
+                </div>
+                <p class="text-xl sm:text-2xl text-fb-text font-normal leading-relaxed max-w-xl mx-auto lg:mx-0">
+                    ភ្ជាប់ទំនាក់ទំនងជាមួយមិត្តភក្តិ ក្រុមគ្រួសារ និងចែករំលែករឿងរ៉ាវល្អៗជុំវិញពិភពលោក។
+                </p>
+                <div class="hidden lg:flex items-center gap-6 pt-4 text-sm text-fb-subtext">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-fb-blue"></i>
+                        <span>សុវត្ថិភាពគណនី</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-fb-blue"></i>
+                        <span>រហ័សទាន់ចិត្ត Real-time</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-fb-blue"></i>
+                        <span>សហគមន៍ខ្មែរ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Auth Card -->
+            <div class="lg:col-span-5 w-full max-w-md mx-auto">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl border border-gray-100">
+                    
+                    <!-- Login Form -->
+                    <form id="login-form" class="space-y-4">
+                        <h2 class="text-xl font-bold text-center text-gray-800 mb-2">ចូលប្រើប្រាស់គណនី</h2>
+                        <div>
+                            <input type="email" id="login-email" required placeholder="អ៊ីមែល (Email)" 
+                                class="w-full px-4 py-3.5 rounded-xl border border-fb-border focus:outline-none focus:border-fb-blue focus:ring-2 focus:ring-blue-100 transition text-base">
+                        </div>
+                        <div>
+                            <input type="password" id="login-password" required placeholder="ពាក្យសម្ងាត់ (Password)" 
+                                class="w-full px-4 py-3.5 rounded-xl border border-fb-border focus:outline-none focus:border-fb-blue focus:ring-2 focus:ring-blue-100 transition text-base">
+                        </div>
+                        <button type="submit" id="btn-login-submit"
+                            class="w-full bg-fb-blue hover:bg-fb-blueHover text-white font-bold py-3.5 rounded-xl text-lg transition shadow-sm flex items-center justify-center gap-2">
+                            <span>ចូលប្រើប្រាស់ (Log In)</span>
+                        </button>
+
+                        <div class="relative flex py-2 items-center">
+                            <div class="flex-grow border-t border-gray-200"></div>
+                            <span class="flex-shrink mx-3 text-gray-400 text-xs uppercase">ឬ</span>
+                            <div class="flex-grow border-t border-gray-200"></div>
+                        </div>
+
+                        <!-- Quick Demo Login -->
+                        <button type="button" id="btn-demo-login"
+                            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                            <span>ចូលសាកល្បងភ្លាមៗ (Guest Demo Mode)</span>
+                        </button>
+
+                        <div class="pt-4 border-t border-gray-200 text-center">
+                            <button type="button" id="btn-show-register"
+                                class="bg-fb-green hover:bg-fb-greenHover text-white font-bold px-6 py-3 rounded-xl text-base transition shadow-sm">
+                                បង្កើតគណនីថ្មី (Create New Account)
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Register Form (Hidden by default) -->
+                    <form id="register-form" class="hidden space-y-4">
+                        <div class="flex items-center justify-between border-b pb-3">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900">ចុះឈ្មោះគណនីថ្មី</h2>
+                                <p class="text-xs text-fb-subtext">ងាយស្រួល និងរហ័សបំផុត</p>
+                            </div>
+                            <button type="button" id="btn-close-register" class="p-2 hover:bg-gray-100 rounded-full text-gray-500">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">ឈ្មោះពេញ (Full Name)</label>
+                            <input type="text" id="reg-name" required placeholder="ឧទាហរណ៍៖ សុខ វិសាល" 
+                                class="w-full px-4 py-3 rounded-xl border border-fb-border focus:outline-none focus:border-fb-blue focus:ring-2 focus:ring-blue-100 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">អ៊ីមែល (Email)</label>
+                            <input type="email" id="reg-email" required placeholder="name@example.com" 
+                                class="w-full px-4 py-3 rounded-xl border border-fb-border focus:outline-none focus:border-fb-blue focus:ring-2 focus:ring-blue-100 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">ពាក្យសម្ងាត់ (យ៉ាងតិច ៦ តួអក្សរ)</label>
+                            <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" 
+                                class="w-full px-4 py-3 rounded-xl border border-fb-border focus:outline-none focus:border-fb-blue focus:ring-2 focus:ring-blue-100 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">ជ្រើសរើសរូបតំណាង (Avatar Color)</label>
+                            <div class="flex gap-3 justify-center py-1" id="avatar-color-picker">
+                                <button type="button" data-color="bg-blue-600" class="w-8 h-8 rounded-full bg-blue-600 ring-2 ring-offset-2 ring-blue-600 transition"></button>
+                                <button type="button" data-color="bg-emerald-600" class="w-8 h-8 rounded-full bg-emerald-600 transition"></button>
+                                <button type="button" data-color="bg-purple-600" class="w-8 h-8 rounded-full bg-purple-600 transition"></button>
+                                <button type="button" data-color="bg-rose-600" class="w-8 h-8 rounded-full bg-rose-600 transition"></button>
+                                <button type="button" data-color="bg-amber-600" class="w-8 h-8 rounded-full bg-amber-600 transition"></button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-register-submit"
+                            class="w-full bg-fb-green hover:bg-fb-greenHover text-white font-bold py-3 rounded-xl text-lg transition shadow-sm mt-2">
+                            ចុះឈ្មោះ (Sign Up)
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN SOCIAL PLATFORM VIEW               -->
+    <!-- ========================================== -->
+    <div id="app-view" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Top Navigation Header -->
+        <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-gray-200 h-14 px-3 sm:px-4 flex items-center justify-between">
+            
+            <!-- Left: Logo & Search -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="#" id="nav-logo" class="w-10 h-10 bg-fb-blue rounded-full flex items-center justify-center text-white font-bold text-2xl shadow-sm shrink-0">
+                    k
+                </a>
+                <div class="relative hidden sm:block w-56 md:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-500 absolute left-3.5 top-3"></i>
+                    <input type="text" id="search-input" placeholder="ស្វែងរកលើ KhmerBook..." 
+                        class="w-full bg-fb-bg text-sm rounded-full pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-200 transition">
+                </div>
+            </div>
+
+            <!-- Center: Navigation Tabs -->
+            <nav class="flex items-center h-full max-w-md w-full justify-around sm:justify-center sm:gap-2">
+                <button id="tab-home" class="nav-tab active relative h-full px-5 sm:px-8 flex items-center justify-center text-fb-blue border-b-2 border-fb-blue transition" title="ទំព័រដើម">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                </button>
+                <button id="tab-my-posts" class="nav-tab relative h-full px-5 sm:px-8 flex items-center justify-center text-fb-subtext hover:bg-fb-hover rounded-lg my-1 transition" title="ផុសរបស់ខ្ញុំ">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </button>
+                <button id="tab-saved" class="nav-tab relative h-full px-5 sm:px-8 flex items-center justify-center text-fb-subtext hover:bg-fb-hover rounded-lg my-1 transition" title="ផុសដែលបាន Like">
+                    <i data-lucide="heart" class="w-6 h-6"></i>
+                </button>
+            </nav>
+
+            <!-- Right: User Profile Badge & Logout -->
+            <div class="flex items-center gap-2">
+                <button id="header-profile-btn" class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 pl-1.5 pr-3 py-1 rounded-full transition">
+                    <div id="header-avatar" class="w-7 h-7 rounded-full bg-fb-blue text-white flex items-center justify-center font-bold text-xs">
+                        U
+                    </div>
+                    <span id="header-username" class="text-sm font-semibold text-gray-800 max-w-[90px] truncate hidden md:block">អ្នកប្រើប្រាស់</span>
+                </button>
+                
+                <button id="btn-logout" title="ចាកចេញ (Log Out)" class="p-2 bg-gray-100 hover:bg-red-100 hover:text-red-600 text-gray-700 rounded-full transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main 3-Column Layout -->
+        <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 sm:pt-6 px-2 sm:px-4 pb-12">
+            
+            <!-- LEFT SIDEBAR (Profile Summary & Quick Menu) - Hidden on mobile/tablet -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-2 sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto pr-2">
+                <div id="sidebar-profile-card" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 cursor-pointer transition">
+                    <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-fb-blue text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
+                        U
+                    </div>
+                    <div class="min-w-0">
+                        <p id="sidebar-username" class="font-semibold text-sm text-gray-900 truncate">ឈ្មោះអ្នកប្រើប្រាស់</p>
+                        <p id="sidebar-useremail" class="text-xs text-fb-subtext truncate">user@example.com</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-300/70 my-2"></div>
+
+                <button data-filter="all" class="sidebar-filter-btn w-full flex items-center gap-3 p-2.5 rounded-xl bg-blue-50 text-fb-blue font-semibold text-sm transition">
+                    <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-fb-blue">
+                        <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    </div>
+                    <span>ព័ត៌មានថ្មីៗ (News Feed)</span>
+                </button>
+
+                <button data-filter="mine" class="sidebar-filter-btn w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 text-gray-700 font-medium text-sm transition">
+                    <div class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <span>ការបង្ហោះរបស់ខ្ញុំ (My Posts)</span>
+                </button>
+
+                <button data-filter="liked" class="sidebar-filter-btn w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 text-gray-700 font-medium text-sm transition">
+                    <div class="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                        <i data-lucide="heart" class="w-5 h-5"></i>
+                    </div>
+                    <span>ដែលបានចូលចិត្ត (Liked Posts)</span>
+                </button>
+
+                <!-- User ID Box for Reference -->
+                <div class="mt-6 p-3.5 bg-white rounded-xl border border-gray-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-gray-500 uppercase">គណនី ID របស់អ្នក</span>
+                        <span class="inline-block w-2 h-2 rounded-full bg-green-500"></span>
+                    </div>
+                    <p id="display-user-id" class="text-[11px] font-mono text-gray-600 break-all bg-gray-50 p-1.5 rounded border">...</p>
+                </div>
+            </aside>
+
+            <!-- CENTER FEED (Create Post + Posts Stream) -->
+            <main class="col-span-1 lg:col-span-6 max-w-2xl w-full mx-auto space-y-4">
+                
+                <!-- Filter Banner (Shows when filtering by specific user or liked) -->
+                <div id="feed-filter-banner" class="hidden bg-white p-3.5 rounded-xl shadow-sm border border-blue-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="filter" class="w-4 h-4 text-fb-blue"></i>
+                        <span id="feed-filter-text" class="text-sm font-semibold text-gray-800">កំពុងបង្ហាញ៖ ការបង្ហោះទាំងអស់</span>
+                    </div>
+                    <button id="btn-clear-filter" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-3 py-1.5 rounded-lg transition">
+                        បង្ហាញទាំងអស់វិញ
+                    </button>
+                </div>
+
+                <!-- Create Post Box -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4">
+                    <div class="flex gap-3">
+                        <div id="composer-avatar" class="w-10 h-10 rounded-full bg-fb-blue text-white flex items-center justify-center font-bold text-base shrink-0">
+                            U
+                        </div>
+                        <div class="flex-1">
+                            <textarea id="post-content" rows="2" placeholder="តើអ្នកកំពុងគិតអ្វីដែរ?" 
+                                class="w-full bg-fb-bg hover:bg-gray-200/70 focus:bg-white rounded-2xl px-4 py-2.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-blue-200 transition resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Optional Image URL / Preset Photo Input (Toggleable) -->
+                    <div id="image-attachment-box" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-2.5 animate-fade-in">
+                        <div class="flex items-center gap-2">
+                            <input type="url" id="post-image-url" placeholder="បិទភ្ជាប់តំណភ្ជាប់រូបភាព (Image URL)..." 
+                                class="flex-1 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-fb-blue">
+                            <button type="button" id="btn-close-image-box" class="p-2 text-gray-400 hover:text-gray-600">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Quick Preset Scenic Photos (Reliable Unsplash URLs) -->
+                        <div>
+                            <p class="text-xs text-gray-500 mb-1.5">ឬជ្រើសរើសរូបភាពគំរូខាងក្រោម៖</p>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" data-img="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" class="preset-img-btn h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-fb-blue transition">
+                                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=200&q=60" alt="Beach" class="w-full h-full object-cover">
+                                </button>
+                                <button type="button" data-img="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80" class="preset-img-btn h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-fb-blue transition">
+                                    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=200&q=60" alt="Mountains" class="w-full h-full object-cover">
+                                </button>
+                                <button type="button" data-img="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80" class="preset-img-btn h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-fb-blue transition">
+                                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=60" alt="Coffee" class="w-full h-full object-cover">
+                                </button>
+                                <button type="button" data-img="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=800&q=80" class="preset-img-btn h-12 rounded-lg overflow-hidden border-2 border-transparent hover:border-fb-blue transition">
+                                    <img src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=200&q=60" alt="Temple" class="w-full h-full object-cover">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Feeling Tag Display -->
+                    <div id="selected-feeling-badge" class="hidden mt-2 inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 text-xs font-medium px-2.5 py-1 rounded-full border border-amber-200">
+                        <span id="feeling-text">😊 កំពុងសប្បាយរីករាយ</span>
+                        <button type="button" id="btn-remove-feeling" class="hover:text-amber-950 ml-1">&times;</button>
+                    </div>
+
+                    <!-- Action Toolbar -->
+                    <div class="mt-3 pt-2.5 border-t border-gray-200/80 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1 sm:gap-2">
+                            <button type="button" id="btn-toggle-image" class="flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-fb-hover text-gray-600 text-xs sm:text-sm font-medium transition">
+                                <i data-lucide="image" class="w-5 h-5 text-green-500"></i>
+                                <span>រូបភាព</span>
+                            </button>
+                            
+                            <div class="relative">
+                                <button type="button" id="btn-toggle-feeling" class="flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-fb-hover text-gray-600 text-xs sm:text-sm font-medium transition">
+                                    <i data-lucide="smile" class="w-5 h-5 text-amber-500"></i>
+                                    <span>អារម្មណ៍</span>
+                                </button>
+                                <!-- Feeling Dropdown -->
+                                <div id="feeling-menu" class="hidden absolute left-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-30">
+                                    <button type="button" data-feeling="😊 កំពុងសប្បាយរីករាយ" class="feeling-option w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100">😊 កំពុងសប្បាយរីករាយ</button>
+                                    <button type="button" data-feeling="🥰 មានអារម្មណ៍កក់ក្តៅ" class="feeling-option w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100">🥰 មានអារម្មណ៍កក់ក្តៅ</button>
+                                    <button type="button" data-feeling="🚀 កំពុងខិតខំធ្វើការ" class="feeling-option w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100">🚀 កំពុងខិតខំធ្វើការ</button>
+                                    <button type="button" data-feeling="☕ កំពុងផឹកកាហ្វេ" class="feeling-option w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100">☕ កំពុងផឹកកាហ្វេ</button>
+                                    <button type="button" data-feeling="🎉 អបអរសាទរ" class="feeling-option w-full text-left px-3 py-1.5 text-xs hover:bg-gray-100">🎉 អបអរសាទរ</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-publish-post" 
+                            class="bg-fb-blue hover:bg-fb-blueHover disabled:opacity-50 text-white font-semibold px-5 py-2 rounded-lg text-sm transition shadow-sm flex items-center gap-1.5">
+                            <span>បង្ហោះ (Post)</span>
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Posts Feed Container -->
+                <div id="posts-feed" class="space-y-4">
+                    <!-- Posts will be dynamically injected here -->
+                    <div class="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-200">
+                        <div class="w-10 h-10 border-4 border-fb-blue border-t-transparent rounded-full animate-spin mx-auto"></div>
+                        <p class="text-sm text-gray-500 mt-3">កំពុងទាញយកការបង្ហោះ...</p>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- RIGHT SIDEBAR (Community Members & Trending) -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-4 sticky top-20 h-[calc(100vh-5rem)] overflow-y-auto pl-2">
+                
+                <!-- Active Community Members -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-sm text-gray-700">សមាជិកសកម្ម (Members)</h3>
+                        <span id="member-count-badge" class="text-xs bg-green-100 text-green-700 font-semibold px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="members-list" class="space-y-2.5 max-h-64 overflow-y-auto">
+                        <p class="text-xs text-gray-400">កំពុងផ្ទុកបញ្ជីសមាជិក...</p>
+                    </div>
+                </div>
+
+                <!-- Trending Topics -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-4">
+                    <h3 class="font-bold text-sm text-gray-700 mb-3 flex items-center gap-1.5">
+                        <i data-lucide="trending-up" class="w-4 h-4 text-fb-blue"></i>
+                        <span>ប្រធានបទពេញនិយម</span>
+                    </h3>
+                    <div class="space-y-2.5">
+                        <button type="button" data-search="បច្ចេកវិទ្យា" class="trending-tag w-full text-left p-2 rounded-lg hover:bg-fb-bg transition block">
+                            <p class="text-xs text-gray-400">បច្ចេកវិទ្យា • កំពុងពេញនិយម</p>
+                            <p class="text-sm font-semibold text-gray-800">#បច្ចេកវិទ្យាខ្មែរ</p>
+                        </button>
+                        <button type="button" data-search="អង្គរវត្ត" class="trending-tag w-full text-left p-2 rounded-lg hover:bg-fb-bg transition block">
+                            <p class="text-xs text-gray-400">ទេសចរណ៍ • កម្ពុជា</p>
+                            <p class="text-sm font-semibold text-gray-800">#អង្គរវត្ត</p>
+                        </button>
+                        <button type="button" data-search="សួស្តី" class="trending-tag w-full text-left p-2 rounded-lg hover:bg-fb-bg transition block">
+                            <p class="text-xs text-gray-400">សហគមន៍</p>
+                            <p class="text-sm font-semibold text-gray-800">#សួស្តីអ្នកទាំងអស់គ្នា</p>
+                        </button>
+                    </div>
+                </div>
+
+                <footer class="text-[11px] text-gray-400 px-2 leading-relaxed">
+                    KhmerBook Social Platform &copy; 2026<br>
+                    បង្កើតឡើងសម្រាប់ការសិក្សា និងទំនាក់ទំនងសង្គម។
+                </footer>
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">បញ្ជាក់ការលុប</h3>
+            <p class="text-sm text-gray-600 mb-6">តើអ្នកពិតជាចង់លុបការបង្ហោះនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។</p>
+            <div class="flex justify-end gap-2">
+                <button id="btn-cancel-delete" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition">
+                    បោះបង់
+                </button>
+                <button id="btn-confirm-delete" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
+                    លុបចោល
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+
+    // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAomZS7lxw2qy8W90LuVGrS4YnxBduqT-s",
+  authDomain: "learning-english-khkmer.firebaseapp.com",
+  projectId: "learning-english-khkmer",
+  storageBucket: "learning-english-khkmer.firebasestorage.app",
+  messagingSenderId: "422109751389",
+  appId: "1:422109751389:web:242d6cb78078048456c5b4",
+  measurementId: "G-RVJ3VKGC10"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAomZS7lxw2qy8W90LuVGrS4YnxBduqT-s",
+    authDomain: "learning-english-khkmer.firebaseapp.com",
+    projectId: "learning-english-khkmer",
+    storageBucket: "learning-english-khkmer.firebasestorage.app",
+    messagingSenderId: "422109751389",
+    appId: "1:422109751389:web:242d6cb78078048456c5b4",
+    measurementId: "G-RVJ3VKGC10"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            updateProfile,
+            signOut,
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            setDoc, 
+            addDoc, 
+            updateDoc, 
+            deleteDoc, 
+            onSnapshot, 
+            arrayUnion, 
+            arrayRemove 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. FIREBASE INITIALIZATION
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'khmerbook-default-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            // Fallback configuration structure if run standalone
+           // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+
+  apiKey: "AIzaSyAomZS7lxw2qy8W90LuVGrS4YnxBduqT-s",
+  authDomain: "learning-english-khkmer.firebaseapp.com",
+  projectId: "learning-english-khkmer",
+  storageBucket: "learning-english-khkmer.firebasestorage.app",
+  messagingSenderId: "422109751389",
+  appId: "1:422109751389:web:242d6cb78078048456c5b4",
+  measurementId: "G-RVJ3VKGC10"
+
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Firestore Collection Paths (Following Rule 1: /artifacts/{appId}/public/data/{collectionName})
+        const postsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'posts');
+        const usersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let currentUser = null;
+        let currentUserProfile = null;
+        let allPosts = [];
+        let allMembers = [];
+        let selectedAvatarColor = 'bg-blue-600';
+        let selectedFeeling = '';
+        let currentFilter = { type: 'all', value: null }; // 'all', 'mine', 'liked', 'user', 'search'
+        let postToDeleteId = null;
+        let unsubscribePosts = null;
+        let unsubscribeUsers = null;
+
+        // ==========================================
+        // 3. UI HELPER FUNCTIONS
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                info: 'bg-gray-900 text-white',
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white'
+            };
+            toast.className = `${bgColors[type]} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto animate-fade-in`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatRelativeTime(timestamp) {
+            if (!timestamp) return 'អម្បាញ់មិញ';
+            const diffSeconds = Math.floor((Date.now() - timestamp) / 1000);
+            if (diffSeconds < 60) return 'អម្បាញ់មិញ';
+            const diffMinutes = Math.floor(diffSeconds / 60);
+            if (diffMinutes < 60) return `${diffMinutes} នាទីមុន`;
+            const diffHours = Math.floor(diffMinutes / 60);
+            if (diffHours < 24) return `${diffHours} ម៉ោងមុន`;
+            const diffDays = Math.floor(diffHours / 24);
+            if (diffDays < 7) return `${diffDays} ថ្ងៃមុន`;
+            return new Date(timestamp).toLocaleDateString('km-KH');
+        }
+
+        function getInitials(name) {
+            if (!name) return 'U';
+            return name.trim().charAt(0).toUpperCase();
+        }
+
+        // ==========================================
+        // 4. AUTHENTICATION & USER PROFILE SYNC
+        // ==========================================
+        async function syncUserProfileToFirestore(user, customName = null, customColor = null) {
+            if (!user) return;
+            const displayName = customName || user.displayName || `សមាជិក #${user.uid.slice(0, 5)}`;
+            const email = user.email || 'guest@khmerbook.kh';
+            const avatarColor = customColor || selectedAvatarColor || 'bg-blue-600';
+
+            const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
+            const profileData = {
+                uid: user.uid,
+                name: displayName,
+                email: email,
+                avatarColor: avatarColor,
+                lastActive: Date.now()
+            };
+
+            try {
+                await setDoc(userDocRef, profileData, { merge: true });
+                currentUserProfile = profileData;
+                updateUserUI();
+            } catch (err) {
+                console.error("Error saving user profile:", err);
+            }
+        }
+
+        function updateUserUI() {
+            if (!currentUserProfile) return;
+            const { name, email, avatarColor, uid } = currentUserProfile;
+            const initials = getInitials(name);
+
+            // Header
+            const headerAvatar = document.getElementById('header-avatar');
+            headerAvatar.className = `w-7 h-7 rounded-full ${avatarColor} text-white flex items-center justify-center font-bold text-xs`;
+            headerAvatar.textContent = initials;
+            document.getElementById('header-username').textContent = name;
+
+            // Left Sidebar
+            const sidebarAvatar = document.getElementById('sidebar-avatar');
+            sidebarAvatar.className = `w-10 h-10 rounded-full ${avatarColor} text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0`;
+            sidebarAvatar.textContent = initials;
+            document.getElementById('sidebar-username').textContent = name;
+            document.getElementById('sidebar-useremail').textContent = email;
+            document.getElementById('display-user-id').textContent = uid;
+
+            // Post Composer
+            const composerAvatar = document.getElementById('composer-avatar');
+            composerAvatar.className = `w-10 h-10 rounded-full ${avatarColor} text-white flex items-center justify-center font-bold text-base shrink-0`;
+            composerAvatar.textContent = initials;
+            document.getElementById('post-content').placeholder = `តើអ្នកកំពុងគិតអ្វីដែរ ${name}?`;
+        }
+
+        // Auth State Listener
+        onAuthStateChanged(auth, async (user) => {
+            document.getElementById('loading-screen').classList.add('hidden');
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('auth-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+
+                // Ensure profile exists
+                if (!currentUserProfile || currentUserProfile.uid !== user.uid) {
+                    await syncUserProfileToFirestore(user);
+                }
+                startRealtimeListeners();
+                seedWelcomePostIfEmpty();
+            } else {
+                currentUser = null;
+                currentUserProfile = null;
+                stopRealtimeListeners();
+                document.getElementById('app-view').classList.add('hidden');
+                document.getElementById('auth-view').classList.remove('hidden');
+            }
+            lucide.createIcons();
+        });
+
+        // Initial Custom Token Check (if provided by environment)
+        (async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                }
+            } catch (e) {
+                console.warn("Custom token auto-login skipped:", e);
+            }
+        })();
+
+        // Toggle Login / Register Forms
+        document.getElementById('btn-show-register').addEventListener('click', () => {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-close-register').addEventListener('click', () => {
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        });
+
+        // Avatar Color Picker
+        document.querySelectorAll('#avatar-color-picker button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#avatar-color-picker button').forEach(b => {
+                    b.classList.remove('ring-2', 'ring-offset-2', 'ring-blue-600');
+                });
+                btn.classList.add('ring-2', 'ring-offset-2', 'ring-blue-600');
+                selectedAvatarColor = btn.dataset.color;
+            });
+        });
+
+        // Handle Email/Password Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
+            
+            btn.disabled = true;
+            btn.textContent = 'កំពុងចូល...';
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('ស្វាគមន៍ការត្រឡប់មកវិញ!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ!', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>ចូលប្រើប្រាស់ (Log In)</span>';
+            }
+        });
+
+        // Handle Guest / Demo Mode Login
+        document.getElementById('btn-demo-login').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-demo-login');
+            btn.disabled = true;
+            try {
+                const khmerNames = ['សុខ វិសាល', 'ចាន់ ដារ៉ា', 'កែវ សុផល', 'លី ម៉ាលី', 'ហេង ប៊ុនធឿន'];
+                const randomName = khmerNames[Math.floor(Math.random() * khmerNames.length)];
+                const colors = ['bg-blue-600', 'bg-emerald-600', 'bg-purple-600', 'bg-rose-600'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+                const cred = await signInAnonymously(auth);
+                await updateProfile(cred.user, { displayName: randomName });
+                await syncUserProfileToFirestore(cred.user, randomName, randomColor);
+                showToast(`បានចូលប្រើក្នុងនាម "${randomName}"`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('មានបញ្ហាក្នុងការចូលសាកល្បង', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Handle Registration
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const btn = document.getElementById('btn-register-submit');
+
+            btn.disabled = true;
+            btn.textContent = 'កំពុងបង្កើតគណនី...';
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(cred.user, { displayName: name });
+                await syncUserProfileToFirestore(cred.user, name, selectedAvatarColor);
+                showToast('បង្កើតគណនីបានជោគជ័យ!', 'success');
+            } catch (error) {
+                console.error(error);
+                let msg = 'បរាជ័យក្នុងការចុះឈ្មោះ។';
+                if (error.code === 'auth/email-already-in-use') msg = 'អ៊ីមែលនេះត្រូវបានប្រើប្រាស់រួចហើយ!';
+                if (error.code === 'auth/weak-password') msg = 'ពាក្យសម្ងាត់ខ្លីពេក (យ៉ាងតិច ៦ តួអក្សរ)';
+                showToast(msg, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ចុះឈ្មោះ (Sign Up)';
+            }
+        });
+
+        // Handle Logout
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                showToast('អ្នកបានចាកចេញពីគណនី', 'info');
+            } catch (e) {
+                console.error(e);
+            }
+        });
+
+        // ==========================================
+        // 5. FIRESTORE REALTIME LISTENERS
+        // ==========================================
+        function startRealtimeListeners() {
+            if (!currentUser) return;
+
+            // Listen to Posts (Rule 2: Simple collection query, sort in JS memory)
+            unsubscribePosts = onSnapshot(postsColRef, (snapshot) => {
+                const fetched = [];
+                snapshot.forEach(docSnap => {
+                    fetched.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort newest first in memory
+                allPosts = fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderPosts();
+            }, (error) => {
+                console.error("Posts listener error:", error);
+                showToast("មិនអាចទាញយកទិន្នន័យផុសបានទេ", "error");
+            });
+
+            // Listen to Community Members
+            unsubscribeUsers = onSnapshot(usersColRef, (snapshot) => {
+                const members = [];
+                snapshot.forEach(docSnap => {
+                    members.push(docSnap.data());
+                });
+                allMembers = members.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+                renderMembers();
+            }, (error) => {
+                console.error("Users listener error:", error);
+            });
+        }
+
+        function stopRealtimeListeners() {
+            if (unsubscribePosts) unsubscribePosts();
+            if (unsubscribeUsers) unsubscribeUsers();
+        }
+
+        // Seed an initial welcome post if database is completely empty
+        async function seedWelcomePostIfEmpty() {
+            // Wait slightly for initial snapshot
+            setTimeout(async () => {
+                if (allPosts.length === 0 && currentUser) {
+                    try {
+                        await addDoc(postsColRef, {
+                            authorId: 'system-welcome',
+                            authorName: 'ក្រុមការងារ KhmerBook',
+                            authorAvatarColor: 'bg-blue-600',
+                            content: 'សូមស្វាគមន៍មកកាន់ KhmerBook! 🎉 អ្នកអាចចាប់ផ្តើមបង្ហោះសារ រូបភាព ចុច Like និងបញ្ចេញមតិជាមួយមិត្តភក្តិបានភ្លាមៗនៅទីនេះ។',
+                            imageUrl: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1000&q=80',
+                            feeling: '🎉 អបអរសាទរ',
+                            likes: [],
+                            comments: [
+                                {
+                                    id: 'c1',
+                                    authorName: 'សុខ វិសាល',
+                                    authorAvatarColor: 'bg-emerald-600',
+                                    text: 'សួស្តីអ្នកទាំងអស់គ្នា! កម្មវិធីស្អាត និងងាយស្រួលប្រើមែនទែន 👍',
+                                    createdAt: Date.now() - 120000
+                                }
+                            ],
+                            createdAt: Date.now()
+                        });
+                    } catch (e) {
+                        console.warn("Seed skipped:", e);
+                    }
+                }
+            }, 1500);
+        }
+
+        // ==========================================
+        // 6. CREATE POST & INTERACTIONS
+        // ==========================================
+        const imageBox = document.getElementById('image-attachment-box');
+        const imageUrlInput = document.getElementById('post-image-url');
+        const feelingMenu = document.getElementById('feeling-menu');
+        const feelingBadge = document.getElementById('selected-feeling-badge');
+
+        document.getElementById('btn-toggle-image').addEventListener('click', () => {
+            imageBox.classList.toggle('hidden');
+            if (!imageBox.classList.contains('hidden')) imageUrlInput.focus();
+        });
+
+        document.getElementById('btn-close-image-box').addEventListener('click', () => {
+            imageBox.classList.add('hidden');
+            imageUrlInput.value = '';
+        });
+
+        document.querySelectorAll('.preset-img-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                imageUrlInput.value = btn.dataset.img;
+                showToast('បានជ្រើសរើសរូបភាពគំរូ', 'info');
+            });
+        });
+
+        document.getElementById('btn-toggle-feeling').addEventListener('click', (e) => {
+            e.stopPropagation();
+            feelingMenu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', () => {
+            feelingMenu.classList.add('hidden');
+        });
+
+        document.querySelectorAll('.feeling-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                selectedFeeling = opt.dataset.feeling;
+                document.getElementById('feeling-text').textContent = selectedFeeling;
+                feelingBadge.classList.remove('hidden');
+                feelingMenu.classList.add('hidden');
+            });
+        });
+
+        document.getElementById('btn-remove-feeling').addEventListener('click', () => {
+            selectedFeeling = '';
+            feelingBadge.classList.add('hidden');
+        });
+
+        // Publish New Post
+        document.getElementById('btn-publish-post').addEventListener('click', async () => {
+            if (!currentUser) return;
+            const contentInput = document.getElementById('post-content');
+            const content = contentInput.value.trim();
+            const imageUrl = imageUrlInput.value.trim();
+
+            if (!content && !imageUrl) {
+                showToast('សូមសរសេរអត្ថបទ ឬបញ្ចូលរូបភាពជាមុនសិន!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-publish-post');
+            btn.disabled = true;
+
+            try {
+                await addDoc(postsColRef, {
+                    authorId: currentUser.uid,
+                    authorName: currentUserProfile?.name || currentUser.displayName || 'អ្នកប្រើប្រាស់',
+                    authorAvatarColor: currentUserProfile?.avatarColor || 'bg-blue-600',
+                    content: content,
+                    imageUrl: imageUrl,
+                    feeling: selectedFeeling,
+                    likes: [],
+                    comments: [],
+                    createdAt: Date.now()
+                });
+
+                // Reset composer
+                contentInput.value = '';
+                imageUrlInput.value = '';
+                imageBox.classList.add('hidden');
+                selectedFeeling = '';
+                feelingBadge.classList.add('hidden');
+                showToast('បានបង្ហោះដោយជោគជ័យ!', 'success');
+            } catch (error) {
+                console.error("Error publishing post:", error);
+                showToast('មានបញ្ហាក្នុងការបង្ហោះ', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Toggle Like on Post
+        window.toggleLike = async function(postId) {
+            if (!currentUser) return;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'posts', postId);
+            const likes = Array.isArray(post.likes) ? post.likes : [];
+            const isLiked = likes.includes(currentUser.uid);
+
+            try {
+                await updateDoc(postRef, {
+                    likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                });
+            } catch (error) {
+                console.error("Error toggling like:", error);
+            }
+        };
+
+        // Add Comment to Post
+        window.submitComment = async function(event, postId) {
+            event.preventDefault();
+            if (!currentUser) return;
+
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            const postRef = doc(db, 'artifacts', appId, 'public', 'data', 'posts', postId);
+            const newComment = {
+                id: crypto.randomUUID(),
+                authorId: currentUser.uid,
+                authorName: currentUserProfile?.name || 'អ្នកប្រើប្រាស់',
+                authorAvatarColor: currentUserProfile?.avatarColor || 'bg-blue-600',
+                text: text,
+                createdAt: Date.now()
+            };
+
+            try {
+                await updateDoc(postRef, {
+                    comments: arrayUnion(newComment)
+                });
+            } catch (error) {
+                console.error("Error adding comment:", error);
+                showToast('មិនអាចបញ្ចេញមតិបានទេ', 'error');
+            }
+        };
+
+        // Delete Post Modal Handling
+        window.promptDeletePost = function(postId) {
+            postToDeleteId = postId;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        };
+
+        document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+            postToDeleteId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+            if (!postToDeleteId || !currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'posts', postToDeleteId));
+                showToast('បានលុបការបង្ហោះរួចរាល់', 'info');
+            } catch (error) {
+                console.error("Delete error:", error);
+                showToast('មិនអាចលុបបានទេ', 'error');
+            } finally {
+                postToDeleteId = null;
+                document.getElementById('confirm-modal').classList.add('hidden');
+            }
+        });
+
+        // ==========================================
+        // 7. FILTERING & RENDERING
+        // ==========================================
+        function setFilter(type, value = null, label = '') {
+            currentFilter = { type, value };
+            const banner = document.getElementById('feed-filter-banner');
+            const bannerText = document.getElementById('feed-filter-text');
+
+            if (type === 'all') {
+                banner.classList.add('hidden');
+            } else {
+                banner.classList.remove('hidden');
+                bannerText.textContent = label;
+            }
+
+            // Update Top Tabs UI
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('text-fb-blue', 'border-b-2', 'border-fb-blue');
+                tab.classList.add('text-fb-subtext');
+            });
+            if (type === 'all') {
+                document.getElementById('tab-home').classList.add('text-fb-blue', 'border-b-2', 'border-fb-blue');
+                document.getElementById('tab-home').classList.remove('text-fb-subtext');
+            } else if (type === 'mine') {
+                document.getElementById('tab-my-posts').classList.add('text-fb-blue', 'border-b-2', 'border-fb-blue');
+                document.getElementById('tab-my-posts').classList.remove('text-fb-subtext');
+            } else if (type === 'liked') {
+                document.getElementById('tab-saved').classList.add('text-fb-blue', 'border-b-2', 'border-fb-blue');
+                document.getElementById('tab-saved').classList.remove('text-fb-subtext');
+            }
+
+            renderPosts();
+        }
+
+        // Top Nav Tabs Events
+        document.getElementById('tab-home').addEventListener('click', () => setFilter('all'));
+        document.getElementById('nav-logo').addEventListener('click', (e) => { e.preventDefault(); setFilter('all'); });
+        document.getElementById('tab-my-posts').addEventListener('click', () => setFilter('mine', null, 'កំពុងបង្ហាញ៖ ការបង្ហោះរបស់ខ្ញុំ'));
+        document.getElementById('tab-saved').addEventListener('click', () => setFilter('liked', null, 'កំពុងបង្ហាញ៖ ការបង្ហោះដែលបាន Like'));
+        document.getElementById('header-profile-btn').addEventListener('click', () => setFilter('mine', null, 'កំពុងបង្ហាញ៖ ប្រវត្តិរូប និងផុសរបស់ខ្ញុំ'));
+        document.getElementById('sidebar-profile-card').addEventListener('click', () => setFilter('mine', null, 'កំពុងបង្ហាញ៖ ប្រវត្តិរូប និងផុសរបស់ខ្ញុំ'));
+        document.getElementById('btn-clear-filter').addEventListener('click', () => {
+            document.getElementById('search-input').value = '';
+            setFilter('all');
+        });
+
+        // Sidebar Filter Buttons
+        document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const f = btn.dataset.filter;
+                if (f === 'all') setFilter('all');
+                if (f === 'mine') setFilter('mine', null, 'កំពុងបង្ហាញ៖ ការបង្ហោះរបស់ខ្ញុំ');
+                if (f === 'liked') setFilter('liked', null, 'កំពុងបង្ហាញ៖ ការបង្ហោះដែលបាន Like');
+            });
+        });
+
+        // Search Input
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const q = e.target.value.trim();
+            if (!q) {
+                setFilter('all');
+            } else {
+                setFilter('search', q.toLowerCase(), `លទ្ធផលស្វែងរកសម្រាប់៖ "${q}"`);
+            }
+        });
+
+        // Trending Tags
+        document.querySelectorAll('.trending-tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                const keyword = tag.dataset.search;
+                document.getElementById('search-input').value = keyword;
+                setFilter('search', keyword.toLowerCase(), `ប្រធានបទពេញនិយម៖ #${keyword}`);
+            });
+        });
+
+        window.filterByUser = function(uid, name) {
+            setFilter('user', uid, `កំពុងបង្ហាញការបង្ហោះរបស់៖ ${name}`);
+        };
+
+        function renderPosts() {
+            const feedContainer = document.getElementById('posts-feed');
+            if (!currentUser) return;
+
+            let filtered = allPosts;
+            if (currentFilter.type === 'mine') {
+                filtered = allPosts.filter(p => p.authorId === currentUser.uid);
+            } else if (currentFilter.type === 'liked') {
+                filtered = allPosts.filter(p => Array.isArray(p.likes) && p.likes.includes(currentUser.uid));
+            } else if (currentFilter.type === 'user') {
+                filtered = allPosts.filter(p => p.authorId === currentFilter.value);
+            } else if (currentFilter.type === 'search') {
+                const q = currentFilter.value;
+                filtered = allPosts.filter(p => 
+                    (p.content && p.content.toLowerCase().includes(q)) || 
+                    (p.authorName && p.authorName.toLowerCase().includes(q))
+                );
+            }
+
+            if (filtered.length === 0) {
+                feedContainer.innerHTML = `
+                    <div class="bg-white rounded-xl p-10 text-center shadow-sm border border-gray-200">
+                        <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto text-gray-400 mb-3">
+                            <i data-lucide="inbox" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800">មិនទាន់មានការបង្ហោះនៅឡើយទេ</h4>
+                        <p class="text-sm text-gray-500 mt-1">ចាប់ផ្តើមចែករំលែកអ្វីដែលថ្មីនៅខាងលើឥឡូវនេះ!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            feedContainer.innerHTML = filtered.map(post => {
+                const likes = Array.isArray(post.likes) ? post.likes : [];
+                const comments = Array.isArray(post.comments) ? post.comments : [];
+                const isLiked = likes.includes(currentUser.uid);
+                const isOwner = post.authorId === currentUser.uid;
+                const safeAuthor = escapeHTML(post.authorName);
+                const safeContent = escapeHTML(post.content);
+                const avatarColor = post.authorAvatarColor || 'bg-blue-600';
+
+                return `
+                <article class="bg-white rounded-xl shadow-sm border border-gray-200/80 overflow-hidden animate-fade-in">
+                    <!-- Post Header -->
+                    <div class="p-4 pb-2 flex items-start justify-between">
+                        <div class="flex items-center gap-3">
+                            <button onclick="filterByUser('${post.authorId}', '${safeAuthor.replace(/'/g, "\\'")}')" 
+                                class="w-10 h-10 rounded-full ${avatarColor} text-white flex items-center justify-center font-bold text-base shrink-0 hover:opacity-90 transition">
+                                ${getInitials(post.authorName)}
+                            </button>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button onclick="filterByUser('${post.authorId}', '${safeAuthor.replace(/'/g, "\\'")}')" 
+                                        class="font-bold text-sm sm:text-base text-gray-900 hover:underline text-left">
+                                        ${safeAuthor}
+                                    </button>
+                                    ${post.feeling ? `<span class="text-xs text-gray-500 font-normal">— ${escapeHTML(post.feeling)}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1.5 text-xs text-fb-subtext">
+                                    <span>${formatRelativeTime(post.createdAt)}</span>
+                                    <span>•</span>
+                                    <i data-lucide="globe" class="w-3 h-3"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${isOwner ? `
+                        <button onclick="promptDeletePost('${post.id}')" title="លុបការបង្ហោះ" 
+                            class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Post Text Content -->
+                    ${safeContent ? `
+                    <div class="px-4 py-2 text-sm sm:text-base text-gray-800 whitespace-pre-line leading-relaxed">
+                        ${safeContent}
+                    </div>
+                    ` : ''}
+
+                    <!-- Post Image Attachment -->
+                    ${post.imageUrl ? `
+                    <div class="mt-2 bg-gray-100 max-h-[480px] overflow-hidden flex items-center justify-center">
+                        <img src="${escapeHTML(post.imageUrl)}" alt="Post Attachment" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/800x450/e2e8f0/64748b?text=រូបភាពមិនអាចបង្ហាញបាន';"
+                            class="w-full h-auto max-h-[480px] object-cover">
+                    </div>
+                    ` : ''}
+
+                    <!-- Likes & Comments Stats Bar -->
+                    <div class="px-4 py-2.5 flex items-center justify-between text-xs text-fb-subtext border-b border-gray-100">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-fb-blue text-white flex items-center justify-center">
+                                <i data-lucide="thumbs-up" class="w-3 h-3 fill-current"></i>
+                            </span>
+                            <span>${likes.length} នាក់ចូលចិត្ត</span>
+                        </div>
+                        <div>
+                            <span>${comments.length} មតិយោបល់</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons (Like & Focus Comment) -->
+                    <div class="px-2 py-1 grid grid-cols-2 gap-1 border-b border-gray-100">
+                        <button onclick="toggleLike('${post.id}')" 
+                            class="flex items-center justify-center gap-2 py-2 rounded-lg font-semibold text-sm transition ${isLiked ? 'text-fb-blue bg-blue-50/60' : 'text-fb-subtext hover:bg-fb-hover'}">
+                            <i data-lucide="thumbs-up" class="w-5 h-5 ${isLiked ? 'fill-current' : ''}"></i>
+                            <span>ចូលចិត្ត (Like)</span>
+                        </button>
+                        <button onclick="document.getElementById('comment-input-${post.id}').focus()" 
+                            class="flex items-center justify-center gap-2 py-2 rounded-lg font-semibold text-sm text-fb-subtext hover:bg-fb-hover transition">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            <span>បញ្ចេញមតិ (Comment)</span>
+                        </button>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="p-3 sm:p-4 bg-gray-50/50 space-y-3">
+                        <!-- Existing Comments -->
+                        ${comments.length > 0 ? `
+                        <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                            ${comments.map(c => `
+                                <div class="flex items-start gap-2">
+                                    <div class="w-8 h-8 rounded-full ${c.authorAvatarColor || 'bg-gray-600'} text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                                        ${getInitials(c.authorName)}
+                                    </div>
+                                    <div class="bg-fb-bg rounded-2xl px-3.5 py-2 max-w-[88%]">
+                                        <p class="font-bold text-xs text-gray-900">${escapeHTML(c.authorName)}</p>
+                                        <p class="text-xs sm:text-sm text-gray-800 break-words mt-0.5">${escapeHTML(c.text)}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+
+                        <!-- Add Comment Input -->
+                        <form onsubmit="submitComment(event, '${post.id}')" class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full ${currentUserProfile?.avatarColor || 'bg-fb-blue'} text-white flex items-center justify-center font-bold text-xs shrink-0">
+                                ${getInitials(currentUserProfile?.name)}
+                            </div>
+                            <div class="flex-1 relative flex items-center">
+                                <input type="text" id="comment-input-${post.id}" placeholder="សរសេរមតិយោបល់..." 
+                                    class="w-full bg-fb-bg border border-gray-200 rounded-full pl-4 pr-10 py-2 text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-fb-blue transition">
+                                <button type="submit" class="absolute right-2 p-1.5 text-fb-blue hover:bg-blue-50 rounded-full transition" title="ផ្ញើមតិ">
+                                    <i data-lucide="send-horizontal" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderMembers() {
+            const list = document.getElementById('members-list');
+            const badge = document.getElementById('member-count-badge');
+            badge.textContent = allMembers.length;
+
+            if (allMembers.length === 0) {
+                list.innerHTML = '<p class="text-xs text-gray-400">មិនទាន់មានសមាជិកផ្សេងទៀតទេ</p>';
+                return;
+            }
+
+            list.innerHTML = allMembers.map(member => {
+                const safeName = escapeHTML(member.name);
+                return `
+                <button onclick="filterByUser('${member.uid}', '${safeName.replace(/'/g, "\\'")}')" 
+                    class="w-full flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-fb-bg transition text-left">
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-full ${member.avatarColor || 'bg-blue-600'} text-white flex items-center justify-center font-bold text-xs">
+                            ${getInitials(member.name)}
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-gray-800 truncate">${safeName}</p>
+                        <p class="text-[10px] text-gray-400 truncate">ចុចដើម្បីមើលផុស</p>
+                    </div>
+                </button>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
